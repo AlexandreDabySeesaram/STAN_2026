@@ -1,0 +1,134 @@
+---
+title: "Finite element neural network interpolation: Hybridisation with the proper generalised decomposition for non-linear surrogate modelling"
+subtitle: "STAN"
+date: 02/20/2026
+author: 
+    - name: Alexandre Daby-Seesaram <sup><span style="color:#a6ce39ff">[{{< iconify fa-brands:orcid >}}](https://orcid.org/0000-0002-2374-0971)</span></sup>
+      email: alexandre.daby-seesaram@polytechnique.edu
+      affiliations:
+        - ref: ensta
+    - name: Katerina Skardova <sup><span style="color:#a6ce39ff">[{{< iconify fa-brands:orcid >}}](https://orcid.org/0000-0002-9870-3438)</span></sup>
+      email: katerina.skardova@polytechnique.edu
+      affiliations:
+        - ref: lms
+    - name: Martin Genet <sup><span style="color:#a6ce39ff">[{{< iconify fa-brands:orcid >}}](https://orcid.org/0000-0003-2204-201X)</span></sup>
+      email: martin.genet@polytechnique.edu
+      affiliations:
+        - ref: lms
+affiliations:
+- id: lms
+  name: LMS, École Polytechnique, IP Paris, France
+- id: ensta
+  name: LMI, ENSTA, IP Paris, France
+filters:
+    - marimo-team/marimo
+---
+
+# I - Part I (Hidden) {visibility="hidden"}
+
+
+
+
+
+# I - Métier enseignant-chercheur {.part-slide}
+
+
++--------------------------------------+
+|  1. **Candidature**                                                           |
++--------------------------------------+
+|  2. **Infos pratiques**                                                       |
++--------------------------------------+
+
+## Types de postes
+
+* Chercheur CNRS 
+* Maître de conférence (ministère de l'enseignement supérieur et de la recherche)
+  * Nécessite la qualification
+* Enseignant chercheur dans d'autres ministères
+  * Mines
+  * École polytechnique
+  * Ponts
+  * ENSTA
+  * Supaéro
+  * etc.
+
+## Infos pratiques
+
+```python {.marimo}
+
+import marimo as mo
+import numpy as np
+valeur_point_default = 4.92278 
+
+res = 1+3/100
+valeur_point = valeur_point_default
+
+number_years = int(np.floor(20/3))+1
+jump_indice = 40
+start_indice_default = 678
+start_indice_CPJ = 710
+
+RIPEC_2026 = ((6400+4800)/2)/12
+years_mcf_default = np.array([0, 0.67, 1-0.67, 2.833, 2.833, 3.5, 2.833, 2.833])
+years_mcf_ENS = np.array([0, 1, 0.5, 2.833, 3.5, 2.833, 2.833])
+indice_majore_mcf_ENS = np.array([648, 648, 698, 744, 774, 808, 835])
+indice_majore_mcf = np.array([589, 648,648, 698, 744, 774, 808, 835])
+RIPEC = np.array([RIPEC_2026]*2 + [530] * 6)  # Default avec theses + 1 an bonifcations + 2PoD
+RIPEC_ENS = np.array([RIPEC_2026] + [530] * 6)  # ENS avec 3+1 ans pour these 2 ans pour ens et 2 ans PoD
+
+
+indice_majore_ENSTA_default = np.array([start_indice_default + i * jump_indice for i in range(number_years)])
+indice_majore_ENSTA_CPJ = np.array([start_indice_CPJ + i * jump_indice for i in range(number_years)])
+years_ENSTA = np.array([0] + [3] * (number_years - 1))
+
+Prime = 6400 / 12
+Prime_2 = 6400 / 12
+
+
+Salaire_ENSTA_default = indice_majore_ENSTA_default * valeur_point * res
+Salaire_ENSTA_CPJ = indice_majore_ENSTA_CPJ * valeur_point * res
+Salaire_mcf_ENS = indice_majore_mcf_ENS * valeur_point
+# indice_majore_ENSTA_default = np.array(number_years*[start_indice_default])
+# indice_majore_ENSTA_CPJ = np.array(number_years*[start_indice_CPJ])
+Salaire_mcf = indice_majore_mcf * valeur_point
+indémnite_residence_mcf_ENS = 0.03 * Salaire_mcf_ENS
+indémnite_residence_mcf = 0.03 * Salaire_mcf
+Salaire_ENSTA_default_prime = Salaire_ENSTA_default + Prime
+Salaire_ENSTA_CPJ_prime = Salaire_ENSTA_CPJ + Prime_2
+
+
+Prime_mieux = 3000 / 12
+
+
+```
+
+
+```python {.marimo}
+
+
+import plotly.graph_objects as go
+fig = go.Figure()
+fig.add_trace(go.Scatter(x=np.cumsum(years_ENSTA), y=Salaire_ENSTA_default, visible='legendonly', mode='lines+markers', name=f' IM {start_indice_default} (salaire seul)', line=dict(color='skyblue', dash='dash', shape='hv'), marker=dict(symbol='cross')))
+fig.add_trace(go.Scatter(x=np.cumsum(years_ENSTA), y=Salaire_ENSTA_default_prime, mode='lines+markers', name=f' IM {start_indice_default} (avec C1) ', line=dict(color='skyblue', shape='hv'), marker=dict(symbol='circle')))
+fig.add_trace(go.Scatter(x=np.cumsum(years_ENSTA), y=Salaire_ENSTA_default_prime - Prime + Prime_mieux, visible='legendonly', mode='lines+markers', name=f' IM {start_indice_default} (avec C1 + C3) ', line=dict(color='skyblue', dash='dash', shape='hv'), marker=dict(symbol='circle')))
+fig.add_trace(go.Scatter(x=np.cumsum(years_ENSTA), y=Salaire_ENSTA_CPJ, visible='legendonly', mode='lines+markers', name=f'IM {start_indice_CPJ} (salaire seul) ', line=dict(color='blue', dash='dash', shape='hv'), marker=dict(symbol='cross')))
+fig.add_trace(go.Scatter(x=np.cumsum(years_ENSTA), y=Salaire_ENSTA_CPJ_prime, mode='lines+markers', name=f'IM {start_indice_CPJ} (avec C1) ', line=dict(color='blue', shape='hv'), marker=dict(symbol='circle')))
+fig.add_trace(go.Scatter(x=np.cumsum(years_ENSTA), y=Salaire_ENSTA_CPJ_prime - Prime + Prime_mieux, visible='legendonly', mode='lines+markers', name=f'IM {start_indice_CPJ} (avec C1 + C3) ', line=dict(color='blue', dash='dash', shape='hv'), marker=dict(symbol='circle')))
+# Polytechnique
+fig.add_trace(go.Scatter(x=np.cumsum(years_mcf_ENS), y=res * Salaire_mcf_ENS, visible='legendonly', mode='lines+markers', name='MCF ENS (salaire seul) ', line=dict(color='lightcoral', dash='dash', shape='hv'), marker=dict(symbol='cross')))
+# fig.add_trace(go.Scatter(x=np.cumsum(years_mcf_ENS), y=Salaire_mcf_ENS + RIPEC_ENS, mode='lines+markers', name='MCF ENS (avec RIPEC) ', line=dict(color='lightcoral', shape='hv'), marker=dict(symbol='circle')))
+fig.add_trace(go.Scatter(x=np.cumsum(years_mcf_ENS), y=res * Salaire_mcf_ENS + RIPEC_ENS, mode='lines+markers', name='MCF ENS (C1) ', line=dict(color='lightcoral', dash='dash', shape='hv'), marker=dict(symbol='circle')))
+fig.add_trace(go.Scatter(x=np.cumsum(years_mcf_default), y=res * Salaire_mcf, visible='legendonly', mode='lines+markers', name='MCF (salaire seul) ', line=dict(color='chocolate', dash='dash', shape='hv'), marker=dict(symbol='cross')))
+# fig.add_trace(go.Scatter(x=np.cumsum(years_mcf_default), y=Salaire_mcf + RIPEC, mode='lines+markers', name='MCF (avec RIPEC) ', line=dict(color='chocolate', shape='hv'), marker=dict(symbol='circle')))
+fig.add_trace(go.Scatter(x=np.cumsum(years_mcf_default), y=res * Salaire_mcf + RIPEC, visible='legendonly', mode='lines+markers', name='MCF (C1) ', line=dict(color='chocolate', dash='dash', shape='hv'), marker=dict(symbol='circle')))
+
+############## Plotly
+fig.update_layout(title='Évolution de la rémunération', xaxis_title='Ancienneté (années)', yaxis_title='Rémunération mensuelle (€)', template='plotly_white', legend=dict(title='Catégorie'), font=dict(size=12), width=1000, height=600)
+fig.update_xaxes(showgrid=True, gridwidth=1, gridcolor='lightgrey')
+fig.update_yaxes(showgrid=True, gridwidth=1, gridcolor='lightgrey')
+
+```
+
+## References
+
+
